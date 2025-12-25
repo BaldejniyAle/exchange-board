@@ -17,11 +17,15 @@ export async function registerHistoryRoutes(fastify: FastifyInstance) {
    */
   fastify.get('/api/v1/history', async (request: FastifyRequest, reply: FastifyReply) => {
     try {
+      console.log('Fetching history records...');
       const records = await getLastHistoryRecords(10);
+      console.log(`Successfully fetched ${records.length} history records`);
       
       return records;
     } catch (error) {
       console.error('Error fetching history records:', error);
+      console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
+      console.error('Error message:', error instanceof Error ? error.message : String(error));
       
       reply.code(500);
       return {

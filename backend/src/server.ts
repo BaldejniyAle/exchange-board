@@ -21,7 +21,7 @@ const config = {
   port: parseInt(process.env.PORT || '3000', 10),
   mongoUri: process.env.MONGODB_URI || 'mongodb://localhost:27017/currencydb',
   trustProxy: process.env.TRUST_PROXY === 'true',
-  rateLimitWindowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '60000', 10),
+  rateLimitWindowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '5000', 10),
   rateLimitMax: parseInt(process.env.RATE_LIMIT_MAX || '1', 10),
   corsAllowOrigins: process.env.CORS_ALLOW_ORIGINS || '*',
 };
@@ -43,11 +43,15 @@ async function startServer() {
 
     // Register plugins
     await registerCors(fastify, config.corsAllowOrigins);
-    await registerRateLimit(fastify, config.rateLimitWindowMs, config.rateLimitMax);
-
-    // Register routes
-    await registerCurrencyRoutes(fastify);
+    
+    // Register history route first (without rate limiting)
     await registerHistoryRoutes(fastify);
+    
+    // Register rate limiting (will apply to all routes except those skipped)
+    await registerRateLimit(fastify, config.rateLimitWindowMs, config.rateLimitMax);
+    
+    // Register currency route (rate limiting will apply to it)
+    await registerCurrencyRoutes(fastify);
 
     // Start server
     await fastify.listen({ port: config.port, host: '0.0.0.0' });

@@ -87,7 +87,18 @@ export async function getLastHistoryRecords(limit: number = 10): Promise<History
     .limit(limit)
     .toArray();
   
-  return records;
+  // Convert MongoDB documents to plain objects, excluding _id field
+  // This ensures proper JSON serialization
+  return records.map((doc: any) => {
+    // Use destructuring to exclude _id, with fallback for safety
+    const { _id, ...record } = doc;
+    // Ensure all required fields are present
+    return {
+      timestamp: record.timestamp || '',
+      ip: record.ip || 'unknown',
+      rates: record.rates || { USD: null, EUR: null, CNY: null },
+    } as HistoryRecord;
+  });
 }
 
 /**
